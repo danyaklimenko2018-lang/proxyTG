@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Подключение к прокси Telegram</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: system-ui;
+            text-align: center;
+            padding: 2rem;
+        }
+        .qr {
+            background: white;
+            display: inline-block;
+            padding: 1rem;
+            border-radius: 1.5rem;
+            margin: 1rem 0;
+        }
+        .status {
+            margin-top: 2rem;
+            font-size: 1.2rem;
+        }
+        .proxy-link {
+            word-break: break-all;
+            background: #1e293b;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🔐 Подключение к VPN-прокси</h1>
+<p>Для активации прокси отсканируйте QR‑код через Telegram</p>
+
+<div class="qr" id="qrContainer">🔄 Генерация QR...</div>
+
+<div class="status" id="status">⏳ Ожидание сканирования...</div>
+
+<br>
+<p>🔗 Реальный прокси после активации:</p>
+<div class="proxy-link" id="realProxy">
+    https://t.me/proxy?server=79.137.184.119&port=443&secret=c2b30c6a4d6f6abaa8e5ca382dcea6f6
+</div>
+
+<script>
+    // Генерируем случайный token (имитация)
+    const fakeToken = btoa(Math.random() + Date.now()).slice(0, 40);
+    const qrUrl = `tg://login?token=${fakeToken}`;
+
+    // Показываем QR
+    const qrImg = document.createElement('img');
+    qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrUrl)}`;
+    document.getElementById('qrContainer').innerHTML = '';
+    document.getElementById('qrContainer').appendChild(qrImg);
+
+    // Мониторим, отсканировали ли
+    let checked = false;
+    setInterval(() => {
+        if (checked) return;
+        fetch('/check?token=' + fakeToken)
+            .then(r => r.json())
+            .then(data => {
+                if (data.scanned) {
+                    document.getElementById('status').innerHTML = '✅ Прокси активирован! Перенаправление...';
+                    setTimeout(() => {
+                        window.location.href = 'https://t.me/proxy?server=79.137.184.119&port=443&secret=c2b30c6a4d6f6abaa8e5ca382dcea6f6';
+                    }, 2000);
+                    checked = true;
+                }
+            })
+            .catch(() => {});
+    }, 2000);
+</script>
+
+</body>
+</html>
